@@ -131,6 +131,30 @@
           "description": "Map-based exploration of Ukraine's history through Library of Congress DK508 catalog records, with contour maps, morphing historical maps, influence river, subject themes and publication delay views."
         },
         {
+          "@type": "SoftwareApplication",
+          "name": "VICOLEX: Search the Ukraine Catalog by Time",
+          "url": "https://dataforlibs.github.io/VICOLEX/#/time",
+          "description": "Timeline of Library of Congress catalog records on the history of Ukraine (class DK508) by year, against historical periods and ruling states."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "VICOLEX: Rabbit Hole",
+          "url": "https://dataforlibs.github.io/VICOLEX/#/rabbit-hole",
+          "description": "Year-by-year grid map of Ukraine showing where Library of Congress catalog records on Ukrainian history gather."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "VICOLEX: Lifepaths in Motion",
+          "url": "https://dataforlibs.github.io/VICOLEX/#/lifepaths",
+          "description": "Animated life paths of people in the history of Ukraine on a world map, linked to Library of Congress catalog records."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "VICOLEX: 3D Subject Relief of Ukraine",
+          "url": "https://dataforlibs.github.io/VICOLEX/#/subjects-3d",
+          "description": "Three-dimensional relief of Ukraine built from subject headings of Library of Congress records on its history."
+        },
+        {
           "@type": "WebApplication",
           "name": "VICOLEX Morphing Contour Maps of Ukraine",
           "url": "https://dataforlibs.github.io/VICOLEX/#/contour-morph",
@@ -249,6 +273,11 @@
     }
 
 
+    /* project grid: on wide screens every row of three starts on a fresh line, so a short card cannot pull the next card up beside it */
+    @media (min-width: 992px) {
+      .w-dyn-items.w-row > .w-col:nth-child(3n+1) { clear: left; }
+    }
+
     /* project search */
     .site-search { max-width: 640px; margin: 0 auto 28px; padding: 0 15px; text-align: center; }
     .site-search label { display:block; font-family:'Montserrat',sans-serif; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#888; margin-bottom:10px; }
@@ -338,7 +367,7 @@
             <div class="w-dyn-list" id="project-grid">
                 <div role="list" class="w-dyn-items w-row">
 
-                    <div role="listitem" class="w-dyn-item w-col w-col-4">
+                                            <div role="listitem" class="w-dyn-item w-col w-col-4">
                         <a href="https://dataforlibs.github.io/data_science_for_libs/index.html" class="photo-link-block w-inline-block">
                             <img alt="Data Science and Diversity in Libraries — visualization of collection diversity metrics" src="diversity.png" sizes="(max-width: 767px) 96vw, (max-width: 991px) 229px, 300px" srcset="diversity.png 500w, diversity.png 700w"/>
                             <h2 class="title">Data Science and Diversity in Libraries</h2>
@@ -539,6 +568,66 @@
                         </div>
 
                         <div role="listitem" class="w-dyn-item w-col w-col-4">
+                            <a href="https://dataforlibs.github.io/VICOLEX/#/time" class="photo-link-block w-inline-block" target="_blank" rel="noopener noreferrer">
+                                <img alt="VICOLEX time search: histogram of catalog documents by year from 3,000 BCE to today, with Ukrainian historical periods and ruling states shown as ribbons" src="vicolex_time.png" sizes="(max-width: 767px) 96vw, (max-width: 991px) 229px, 300px" srcset="vicolex_time.png 700w"/>
+                                <h2 class="title">Search the Ukraine Catalog by Time &mdash; VICOLEX</h2>
+                            </a>
+                            <p class="project-desc">Timeline of Library of Congress catalog records on the history of Ukraine (class DK508). Select any span of years, from 3,000 BCE to today, to see how many documents were published about it, against the periods and states that ruled the land, from Antiquity and Kyivan Rus to the Soviet era and independence.</p>
+                            <div class="project-tags">
+                                <span class="tag">Timeline</span>
+                                <span class="tag">Ukraine</span>
+                                <span class="tag">Library of Congress</span>
+                                <span class="tag">Catalog Search</span>
+                                <span class="tag">Visualization</span>
+                            </div>
+                        </div>
+
+                        <div role="listitem" class="w-dyn-item w-col w-col-4">
+                            <a href="https://dataforlibs.github.io/VICOLEX/#/rabbit-hole" class="photo-link-block w-inline-block" target="_blank" rel="noopener noreferrer">
+                                <img alt="VICOLEX rabbit hole: grid map of Ukraine for the year 2026 with rivers and borders, cells shaded by number of catalog documents" src="vicolex_rabbit_hole.png" sizes="(max-width: 767px) 96vw, (max-width: 991px) 229px, 300px" srcset="vicolex_rabbit_hole.png 700w"/>
+                                <h2 class="title">Rabbit Hole &mdash; VICOLEX</h2>
+                            </a>
+                            <p class="project-desc">Follow the catalog year by year on a grid over Ukraine, with rivers and borders, and see where Library of Congress records on Ukrainian history (class DK508) gather in each period.</p>
+                            <div class="project-tags">
+                                <span class="tag">Ukraine</span>
+                                <span class="tag">Map</span>
+                                <span class="tag">Grid</span>
+                                <span class="tag">Library of Congress</span>
+                                <span class="tag">Visualization</span>
+                            </div>
+                        </div>
+
+                        <div role="listitem" class="w-dyn-item w-col w-col-4">
+                            <a href="https://dataforlibs.github.io/VICOLEX/#/lifepaths" class="photo-link-block w-inline-block" target="_blank" rel="noopener noreferrer">
+                                <img alt="VICOLEX lifepaths in motion: world map with lines linking the places in the lives of people named in the catalog, centred on Ukraine" src="vicolex_lifepaths.png" sizes="(max-width: 767px) 96vw, (max-width: 991px) 229px, 300px" srcset="vicolex_lifepaths.png 700w"/>
+                                <h2 class="title">Lifepaths in Motion &mdash; VICOLEX</h2>
+                            </a>
+                            <p class="project-desc">Animated life paths of people in the history of Ukraine, drawn on a world map from Ukraine to the places where they lived, worked or were exiled, linked to the Library of Congress catalog records about them.</p>
+                            <div class="project-tags">
+                                <span class="tag">Lifepaths</span>
+                                <span class="tag">Ukraine</span>
+                                <span class="tag">Map</span>
+                                <span class="tag">Library of Congress</span>
+                                <span class="tag">Visualization</span>
+                            </div>
+                        </div>
+
+                        <div role="listitem" class="w-dyn-item w-col w-col-4">
+                            <a href="https://dataforlibs.github.io/VICOLEX/#/subjects-3d" class="photo-link-block w-inline-block" target="_blank" rel="noopener noreferrer">
+                                <img alt="VICOLEX 3D subject relief: map of Ukraine drawn as a coloured relief where hills mark places and periods with the most catalog documents on a subject" src="vicolex_subjects_3d.png" sizes="(max-width: 767px) 96vw, (max-width: 991px) 229px, 300px" srcset="vicolex_subjects_3d.png 700w"/>
+                                <h2 class="title">3D Subject Relief of Ukraine &mdash; VICOLEX</h2>
+                            </a>
+                            <p class="project-desc">A three-dimensional relief of Ukraine built from the subject headings of Library of Congress records on its history (class DK508). Hills rise where a subject group is concentrated, labelled with the cities and periods behind them, and rivers are drawn for orientation.</p>
+                            <div class="project-tags">
+                                <span class="tag">3D Map</span>
+                                <span class="tag">Ukraine</span>
+                                <span class="tag">Subject Headings</span>
+                                <span class="tag">Library of Congress</span>
+                                <span class="tag">Visualization</span>
+                            </div>
+                        </div>
+
+                        <div role="listitem" class="w-dyn-item w-col w-col-4">
                             <a href="methods_note.html" class="photo-link-block w-inline-block" style="position:relative;">
                                 <div style="width:100%;padding-bottom:75%;background:linear-gradient(135deg,#1A3C6E 0%,#2a5298 60%,#C8A94A 100%);position:relative;display:flex;align-items:center;justify-content:center;">
                                     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;">
@@ -559,13 +648,7 @@
                             </div>
                         </div>
 
-                    </div>
-                </div>
-
-                <div>
-                    <div role="list" class="w-dyn-items w-row">
-
-                        <div role="listitem" class="w-dyn-item w-col w-col-4">
+<div role="listitem" class="w-dyn-item w-col w-col-4">
                             <a href="infovis-library-article1.html" class="photo-link-block w-inline-block">
                                 <div style="width:100%;padding-bottom:75%;background:linear-gradient(135deg,#f4efe6 0%,#ece4d3 52%,#d6c4a1 100%);position:relative;border:1px solid #e7ded0;">
                                     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;">

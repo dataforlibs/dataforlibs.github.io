@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Extract Contours from Historical Maps and Add Them to Interactive Maps</title>
+    <meta name="description" content="Free step-by-step tutorial: georeference a scanned historical map in QGIS, extract a region as a GeoJSON contour with Python, and show it on an interactive Leaflet map.">
+    <meta name="keywords" content="extract contours from historical maps, georeference historical map, QGIS georeferencer, historical map to GeoJSON, Leaflet historical borders, OpenCV map contour, digital humanities mapping tutorial">
+    <meta name="author" content="Olha Buchel">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://dataforlibs.github.io/historical-map-contours-tutorial.html">
+    <meta property="og:title" content="How to Extract Contours from Historical Maps and Add Them to Interactive Maps">
+    <meta property="og:description" content="Free step-by-step tutorial: georeference a scanned historical map in QGIS, extract a region as a GeoJSON contour with Python, and show it on an interactive Leaflet map.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://dataforlibs.github.io/historical-map-contours-tutorial.html">
+    <meta property="og:image" content="https://dataforlibs.github.io/contours-demo-result.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Extract Contours from Historical Maps and Add Them to Interactive Maps">
+    <meta name="twitter:description" content="Free step-by-step tutorial: georeference a scanned historical map in QGIS, extract a region as a GeoJSON contour with Python, and show it on an interactive Leaflet map.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "How to Extract Contours from Historical Maps and Add Them to Interactive Maps",
+      "description": "Free step-by-step tutorial: georeference a scanned historical map in QGIS, extract a region as a GeoJSON contour with Python, and show it on an interactive Leaflet map.",
+      "totalTime": "PT3H",
+      "supply": [
+        {"@type": "HowToSupply", "name": "A high-resolution scan of a historical map"},
+        {"@type": "HowToSupply", "name": "QGIS (free)"},
+        {"@type": "HowToSupply", "name": "Python 3 (free)"}
+      ],
+      "step": [
+        {"@type": "HowToStep", "name": "Choose and prepare the historical map", "text": "Pick a high-resolution scan with a clearly coloured or outlined region and note its source and rights."},
+        {"@type": "HowToStep", "name": "Georeference the map in QGIS", "text": "Add control points at features that still exist today and export a GeoTIFF."},
+        {"@type": "HowToStep", "name": "Set up Python and find the region colour", "text": "Install the libraries and read the colour of the region from a pixel."},
+        {"@type": "HowToStep", "name": "Extract the contour and save it as GeoJSON", "text": "Select the colour, clean the mask, trace the outline and convert it to longitude and latitude."},
+        {"@type": "HowToStep", "name": "Add the contour to an interactive map", "text": "Show the GeoJSON on a Leaflet map with hover, popup and opacity sliders."},
+        {"@type": "HowToStep", "name": "Publish and document your work", "text": "Publish on GitHub Pages and record the source, method and limits of accuracy."}
+      ]
+    }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background-color: #f8fafc;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.4em;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .header .subtitle {
+            margin-top: 0.5rem;
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .tutorial-info {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .tutorial-info h3 {
+            margin-top: 0;
+            color: #92400e;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .step-container {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .step-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .step-number {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .step-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .step-content {
+            padding: 2rem;
+        }
+        
+        .substep {
+            background: #f1f5f9;
+            border-left: 4px solid #0ea5e9;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .substep h4 {
+            margin-top: 0;
+            color: #0c4a6e;
+        }
+        
+        .code-block {
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 1rem 0;
+            position: relative;
+        }
+        
+        .code-header {
+            background: #334155;
+            color: #e2e8f0;
+            padding: 0.5rem 1rem;
+            margin: -1.5rem -1.5rem 1rem -1.5rem;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .warning-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .warning-box h4 {
+            color: #dc2626;
+            margin-top: 0;
+        }
+        
+        .success-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .success-box h4 {
+            color: #166534;
+            margin-top: 0;
+        }
+        
+        .requirements-list {
+            background: #ede9fe;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .requirements-list h4 {
+            color: #5b21b6;
+            margin-top: 0;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .checklist li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #059669;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .command-box {
+            background: #0f172a;
+            color: #10b981;
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: monospace;
+            margin: 1rem 0;
+            border: 1px solid #374151;
+        }
+        
+        .tip-box {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .tip-box h4 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+        
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        
+        .progress-step {
+            text-align: center;
+            flex: 1;
+            padding: 0.5rem;
+        }
+        
+        .progress-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #6b7280;
+        }
+        
+        .progress-circle.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .troubleshooting {
+            background: #fefce8;
+            border: 1px solid #eab308;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .troubleshooting h3 {
+            color: #a16207;
+            margin-top: 0;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .step-content {
+                padding: 1rem;
+            }
+            
+            .progress-indicator {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        .code-block pre { margin: 0; white-space: pre; font-family: 'Courier New', monospace; font-size: 0.88em; line-height: 1.5; }
+        .command-box pre { margin: 0; white-space: pre-wrap; font-family: monospace; }
+        .tutorial-figure { margin: 1.5rem 0; text-align: center; }
+        .tutorial-figure img { max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; }
+        .tutorial-figure figcaption { font-size: 0.9em; color: #475569; margin-top: 0.5rem; }
+    </style>
+<!-- GoatCounter: privacy-friendly visit counting (no cookies) -->
+<script data-goatcounter="https://dataforlibs.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>How to Extract Contours from Historical Maps and Add Them to Interactive Maps</h1>
+        <div class="subtitle">A free step-by-step tutorial for libraries, archives and researchers</div>
+    </div>
+
+    <div class="tutorial-info">
+        <h3>📋 Tutorial Overview</h3>
+        <div class="info-grid">
+            <div class="info-item"><span>⏱️</span> <strong>Time Required:</strong> 2-3 hours</div>
+            <div class="info-item"><span>💰</span> <strong>Cost:</strong> $0 (free software)</div>
+            <div class="info-item"><span>🎯</span> <strong>Difficulty:</strong> Intermediate</div>
+            <div class="info-item"><span>🛠️</span> <strong>Coding Required:</strong> Running a short Python script</div>
+        </div>
+    </div>
+
+    <div class="progress-indicator">
+        <div class="progress-step">
+            <div class="progress-circle">1</div>
+            <div>Choose</div>
+        </div>
+        <div class="progress-step">
+            <div class="progress-circle">2</div>
+            <div>Georeference</div>
+        </div>
+        <div class="progress-step">
+            <div class="progress-circle">3</div>
+            <div>Colour</div>
+        </div>
+        <div class="progress-step">
+            <div class="progress-circle">4</div>
+            <div>Extract</div>
+        </div>
+        <div class="progress-step">
+            <div class="progress-circle">5</div>
+            <div>Map</div>
+        </div>
+        <div class="progress-step">
+            <div class="progress-circle">6</div>
+            <div>Publish</div>
+        </div>
+    </div>
+
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">1</div>
+            <h2 class="step-title">Choose and Prepare the Historical Map</h2>
+        </div>
+        <div class="step-content">
+
+<p>The quality of the contour depends on the scan, so choose the map carefully before you open any software. A good candidate is a large, flat, high-resolution scan on which the area you want is clearly separated from its surroundings, either by a colour wash or by a clear ink outline.</p>
+<div class="substep">
+<h4>1.1 Check the scan</h4>
+<ul class="checklist"><li>At least 3,000 pixels along the long edge (more for large areas)</li><li>No heavy folds, shadows or cropped corners in the part you need</li><li>Towns, rivers or coastlines that still exist today, so you can anchor the map to the real world in the next step</li><li>The region you want is filled with its own colour, or has a continuous border line</li></ul>
+</div><div class="substep">
+<h4>1.2 Find maps you may reuse</h4>
+<p>Large libraries publish high-resolution scans of historical maps, for example the Library of Congress Geography and Map Division and the David Rumsey Map Collection. Reuse terms differ from map to map, so read the rights statement on each item and note it down together with the full citation. You will store both with the contour in step 6.</p>
+</div><div class="warning-box">
+<h4>Keep the original file</h4>
+<p>Never edit the downloaded scan itself. Work on a copy and keep the original untouched, with its source link, in a folder named after the map.</p>
+</div>
+        </div>
+    </div>
+
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">2</div>
+            <h2 class="step-title">Georeference the Map in QGIS</h2>
+        </div>
+        <div class="step-content">
+
+<p>A scanned map is just a picture. <strong>Georeferencing</strong> gives each pixel a real latitude and longitude, so that the contour you extract later lands in the right place on a modern interactive map. QGIS is free and includes a tool for this.</p>
+<div class="substep">
+<h4>2.1 Install QGIS and open the Georeferencer</h4>
+<p>Download QGIS from qgis.org. Then choose <strong>Layer &rarr; Georeferencer</strong>, open your map copy with <strong>File &rarr; Open Raster</strong> and set the target CRS to <strong>EPSG:4326</strong> (WGS 84, plain latitude and longitude).</p>
+</div><div class="substep">
+<h4>2.2 Add control points</h4>
+<p>Click a recognisable spot on the scan, choose <strong>From Map Canvas</strong> and click the same spot on a modern base map (use the XYZ Tiles layer for OpenStreetMap). Repeat for 10 to 20 points.</p><ul class="checklist"><li>Use features that have not moved: river mouths and confluences, capes, island tips, old cities that still exist</li><li>Do not use borders. They are exactly what you want to measure, and they changed over time</li><li>Spread the points over the whole map, including near the edges, not only in the centre</li></ul>
+</div><div class="substep">
+<h4>2.3 Choose the transformation</h4>
+<p>Open <strong>Transformation Settings</strong>. For old hand-drawn maps, which stretch unevenly, <strong>Thin Plate Spline</strong> usually fits best. If the map was drawn carefully and is close to a modern projection, <strong>Polynomial 1</strong> is simpler and safer. Set resampling to <strong>Cubic</strong>, compression to <strong>LZW</strong>, tick &ldquo;Load in QGIS when done&rdquo;, and press <strong>Start Georeferencing</strong>. The result is a GeoTIFF file.</p>
+</div><div class="tip-box">
+<h4>Check the result before you go on</h4>
+<p>Put the georeferenced map over OpenStreetMap and lower its opacity. Coastlines, rivers and cities should line up. If one corner is off, add a few control points there and run it again. Expect old maps to be off by several kilometres in places. That is the map, not your mistake.</p>
+</div><div class="substep">
+<h4>2.4 Optional: match the web map projection</h4>
+<p>Web maps such as Leaflet draw in Web Mercator. If you plan to show the scan itself under the contour, reproject it once with GDAL (installed with QGIS):</p><div class="command-box"><pre>gdalwarp -t_srs EPSG:3857 -r cubic -co COMPRESS=LZW map_georef.tif map_webmercator.tif</pre></div>
+</div>
+        </div>
+    </div>
+
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">3</div>
+            <h2 class="step-title">Set Up Python and Find the Region&rsquo;s Colour</h2>
+        </div>
+        <div class="step-content">
+
+<p>The next steps use a short Python script. You only run it, you do not need to write it. Install Python 3 from python.org if you do not have it, then install the libraries once:</p>
+<div class="command-box"><pre>pip install opencv-python rasterio geopandas shapely numpy</pre></div>
+<p>Save the script from step 4 as <code>extract_contours.py</code> next to your georeferenced file, which this tutorial calls <code>map_georef.tif</code>. First find the colour of the region you want. Open the GeoTIFF in any image viewer, note the pixel position (x, y) of a spot inside the coloured region, and ask the script for its colour:</p>
+<div class="command-box"><pre>python extract_contours.py map_georef.tif --pick 600,300</pre></div>
+<p>It prints the red, green and blue values at that pixel, for example <code>RGB at pixel (600, 300) = 225,170,160</code>. You will use those three numbers next.</p>
+<div class="tip-box">
+<h4>Maps with outlines but no colour</h4>
+<p>If your map shows borders as lines on blank paper, colour selection will not work. Trace the outline by hand instead: in QGIS create a new GeoPackage layer of type Polygon, switch on editing, and click along the border with the Add Polygon Feature tool. Export it as GeoJSON and skip straight to step 5.</p>
+</div>
+        </div>
+    </div>
+
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">4</div>
+            <h2 class="step-title">Extract the Contour and Save It as GeoJSON</h2>
+        </div>
+        <div class="step-content">
+
+<p>The script finds all pixels close to your colour, cleans up the specks and ink lines, traces the outline, converts the outline from pixel positions to longitude and latitude using the georeferencing, simplifies it, and saves a GeoJSON file.</p>
+<div class="code-block">
+<div class="code-header">extract_contours.py</div>
+<pre>&quot;&quot;&quot;Extract a coloured region from a georeferenced historical map and save it as GeoJSON.
+
+Usage:
+  python extract_contours.py map.tif --pick 600,300          # print the colour at pixel (x,y)
+  python extract_contours.py map.tif --colour 225,170,160 --name &quot;Ukraine&quot; --year 1795 -o region.geojson
+&quot;&quot;&quot;
+import argparse, json
+import cv2, numpy as np, rasterio
+import geopandas as gpd
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+
+def read_rgb(path):
+    with rasterio.open(path) as src:
+        rgb = src.read([1, 2, 3]).transpose(1, 2, 0)      # rows, cols, bands
+        return rgb, src.transform, src.crs
+
+def colour_mask(rgb, target_rgb, tol_h=6, tol_s=25, tol_v=45):
+    &quot;&quot;&quot;Pixels whose colour is close to target_rgb, compared in HSV so lighting matters less.&quot;&quot;&quot;
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(int)
+    t = cv2.cvtColor(np.uint8([[target_rgb]]), cv2.COLOR_RGB2HSV)[0, 0].astype(int)
+    dh = np.minimum(abs(hsv[..., 0] - t[0]), 180 - abs(hsv[..., 0] - t[0]))   # hue is circular
+    ok = (dh &lt;= tol_h) &amp; (abs(hsv[..., 1] - t[1]) &lt;= tol_s) &amp; (abs(hsv[..., 2] - t[2]) &lt;= tol_v)
+    return (ok * 255).astype(np.uint8)
+
+def clean(mask, close_px=9, min_area=500):
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_px, close_px))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k)    # fill specks and thin ink lines
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)     # remove stray dots
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    keep = np.zeros_like(mask)
+    for i in range(1, n):
+        if stats[i, cv2.CC_STAT_AREA] &gt;= min_area:
+            keep[labels == i] = 255
+    return keep
+
+def to_polygons(mask, transform, simplify_deg=0.01, min_area=500, min_hole=5000):
+    &quot;&quot;&quot;Mask -&gt; shapely polygons in map coordinates (lon, lat), holes kept.&quot;&quot;&quot;
+    cnts, hier = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    def geo(c):   # pixel (col,row) -&gt; map x,y, using pixel centres
+        return [tuple(transform * (float(x) + 0.5, float(y) + 0.5)) for x, y in c[:, 0, :]]
+    polys = []
+    for i, c in enumerate(cnts):
+        if hier[0][i][3] != -1 or cv2.contourArea(c) &lt; min_area:      # outer contours only
+            continue
+        holes = [geo(h) for j, h in enumerate(cnts) if hier[0][j][3] == i and cv2.contourArea(h) &gt;= min_hole]   # drops lettering and tiny gaps
+        p = Polygon(geo(c), holes)
+        polys.append(p if p.is_valid else p.buffer(0))
+    merged = unary_union(polys)
+    return merged.simplify(simplify_deg, preserve_topology=True)
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;tif&#x27;); ap.add_argument(&#x27;--pick&#x27;); ap.add_argument(&#x27;--colour&#x27;)
+    ap.add_argument(&#x27;--name&#x27;, default=&#x27;region&#x27;); ap.add_argument(&#x27;--year&#x27;, type=int)
+    ap.add_argument(&#x27;--tol&#x27;, default=&#x27;6,25,45&#x27;, help=&#x27;hue,saturation,value tolerance; lower = stricter&#x27;)
+    ap.add_argument(&#x27;--min-hole&#x27;, type=int, default=5000, help=&#x27;smallest hole (in pixels) to keep, e.g. a lake&#x27;)
+    ap.add_argument(&#x27;--simplify&#x27;, type=float, default=0.01, help=&#x27;tolerance in degrees (0.01 is about 1 km)&#x27;)
+    ap.add_argument(&#x27;-o&#x27;, &#x27;--out&#x27;, default=&#x27;region.geojson&#x27;)
+    a = ap.parse_args()
+    rgb, transform, crs = read_rgb(a.tif)
+    if a.pick:
+        x, y = map(int, a.pick.split(&#x27;,&#x27;))
+        print(&#x27;RGB at pixel&#x27;, (x, y), &#x27;=&#x27;, &#x27;,&#x27;.join(map(str, rgb[y, x]))); raise SystemExit
+    target = tuple(int(v) for v in a.colour.split(&#x27;,&#x27;))
+    th, ts, tv = (int(v) for v in a.tol.split(&#x27;,&#x27;))
+    mask = clean(colour_mask(rgb, target, th, ts, tv))
+    cv2.imwrite(&#x27;mask_preview.png&#x27;, mask)                  # open this to check what was selected
+    geom = to_polygons(mask, transform, a.simplify, min_hole=a.min_hole)
+    gdf = gpd.GeoDataFrame([{&#x27;name&#x27;: a.name, &#x27;year&#x27;: a.year, &#x27;source&#x27;: a.tif}], geometry=[geom], crs=crs)
+    gdf.to_crs(4326).to_file(a.out, driver=&#x27;GeoJSON&#x27;)
+    print(&#x27;wrote&#x27;, a.out, &#x27;-&#x27;, len(geom.geoms) if hasattr(geom, &#x27;geoms&#x27;) else 1, &#x27;polygon(s)&#x27;)</pre>
+</div><p>Run it with the colour from step 3 and a name and year for the region:</p><div class="command-box"><pre>python extract_contours.py map_georef.tif --colour 225,170,160 --name &quot;Ukraine&quot; --year 1795 -o region.geojson</pre></div><div class="substep">
+<h4>4.1 Look at what was selected</h4>
+
+<p>The script also writes <code>mask_preview.png</code>. White pixels are the area it picked. Open it next to the map and check three things:</p><ul class="checklist"><li><strong>Too much selected</strong> (the paper or a neighbouring region is white): make the colour match stricter, for example <code>--tol 4,15,30</code></li><li><strong>Too little selected</strong> (the region has holes or missing patches): loosen it, for example <code>--tol 8,35,60</code></li><li><strong>Lettering and tiny gaps inside the region</strong>: these are dropped automatically. Lakes and other real gaps are kept if they are bigger than <code>--min-hole</code> pixels</li></ul>
+</div><div class="substep">
+<h4>4.2 Choose how much to simplify</h4>
+<p><code>--simplify</code> sets the tolerance in degrees. The default 0.01 is roughly one kilometre, which suits a map of a whole country. Use a smaller number such as 0.002 for a city or a small region. Larger numbers make a smaller, smoother file.</p>
+</div><figure class="tutorial-figure"><img src="contours-demo-result.png" alt="A pink demo region traced as a red outline over a faint scanned map on OpenStreetMap, with a lake kept as a hole"><figcaption>Result on a made-up demo map: the red outline is the extracted contour, the faint pink shape is the scan underneath, and the lake is kept as a hole.</figcaption></figure>
+        </div>
+    </div>
+
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">5</div>
+            <h2 class="step-title">Add the Contour to an Interactive Map</h2>
+        </div>
+        <div class="step-content">
+
+<p>GeoJSON is the format web maps understand. This page uses <strong>Leaflet</strong>, a free JavaScript map library. Save the file below as <code>map.html</code> in the same folder as <code>region.geojson</code>. If you want the scan underneath, also put the image there and change the file name and corner coordinates in the <code>imageOverlay</code> line. If you do not want it, delete that line and the opacity slider for it.</p>
+<div class="code-block">
+<div class="code-header">map.html</div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Historical contours on an interactive map&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://unpkg.com/leaflet@1.9.4/dist/leaflet.css&quot;&gt;
+&lt;style&gt;
+  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+  #map { height: 100%; }
+  .panel { position: absolute; z-index: 1000; top: 10px; right: 10px; background: #fff; padding: 10px 12px;
+           border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.3); font-size: 14px; }
+  .panel label { display: block; margin-top: 6px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;map&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;panel&quot;&gt;
+  &lt;strong&gt;1795 contour&lt;/strong&gt;
+  &lt;label&gt;Scanned map opacity &lt;input id=&quot;scan&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.05&quot; value=&quot;0.6&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Contour opacity &lt;input id=&quot;fill&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.05&quot; value=&quot;0.35&quot;&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;script src=&quot;https://unpkg.com/leaflet@1.9.4/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+const map = L.map(&#x27;map&#x27;).setView([48.5, 31], 6);
+L.tileLayer(&#x27;https://tile.openstreetmap.org/{z}/{x}/{y}.png&#x27;, {
+  attribution: &#x27;&amp;copy; OpenStreetMap contributors&#x27;, maxZoom: 19 }).addTo(map);
+
+// 1. The georeferenced scan, placed by its corner coordinates [[south, west], [north, east]]
+const scan = L.imageOverlay(&#x27;demo_map.png&#x27;, [[44, 22], [53, 40]], { opacity: 0.6 }).addTo(map);
+
+// 2. The extracted contour (GeoJSON stores longitude first, Leaflet handles that for us)
+const base = { color: &#x27;#9b2d20&#x27;, weight: 2, fillColor: &#x27;#d9534f&#x27;, fillOpacity: 0.35 };
+fetch(&#x27;region.geojson&#x27;).then(r =&gt; r.json()).then(data =&gt; {
+  const layer = L.geoJSON(data, {
+    style: () =&gt; base,
+    onEachFeature: (f, l) =&gt; {
+      l.bindTooltip(f.properties.name + (f.properties.year ? &#x27;, &#x27; + f.properties.year : &#x27;&#x27;), { sticky: true });
+      l.bindPopup(&#x27;&lt;b&gt;&#x27; + f.properties.name + &#x27;&lt;/b&gt;&lt;br&gt;Year: &#x27; + (f.properties.year || &#x27;n/a&#x27;) +
+                  &#x27;&lt;br&gt;Source: &#x27; + f.properties.source);
+      l.on(&#x27;mouseover&#x27;, () =&gt; l.setStyle({ weight: 4 }));
+      l.on(&#x27;mouseout&#x27;,  () =&gt; layer.resetStyle(l));
+    }
+  }).addTo(map);
+  map.fitBounds(layer.getBounds());
+  document.getElementById(&#x27;fill&#x27;).oninput = e =&gt; { base.fillOpacity = +e.target.value; layer.setStyle(base); };
+});
+document.getElementById(&#x27;scan&#x27;).oninput = e =&gt; scan.setOpacity(+e.target.value);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</div><p>Browsers block pages from reading local files, so start a small local web server in that folder and open the address it shows:</p><div class="command-box"><pre>python -m http.server 8000
+# then open http://localhost:8000/map.html</pre></div><div class="substep">
+<h4>5.1 What the page does</h4>
+<ul class="checklist"><li>Draws the contour as a coloured shape that you can hover over for its name and year</li><li>Opens a popup with the name, year and source when you click it</li><li>Lets you fade the scanned map and the contour in and out with two sliders, so you can judge how well they fit the modern map</li></ul>
+</div><div class="tip-box">
+<h4>Several maps, several periods</h4>
+<p>Run the script once per map and region, giving each its own <code>--year</code>. Save the results as separate GeoJSON files, or merge them into one file with a <code>year</code> property. Then add a slider that calls <code>layer.setStyle</code> or hides features whose year does not match, and you have a time slider for historical borders.</p>
+</div>
+        </div>
+    </div>
+
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">6</div>
+            <h2 class="step-title">Publish and Document Your Work</h2>
+        </div>
+        <div class="step-content">
+
+<p>A contour is only useful to other people if they can tell where it came from and how far to trust it.</p>
+<div class="substep">
+<h4>6.1 Publish for free on GitHub Pages</h4>
+<p>Create a repository, add <code>map.html</code>, <code>region.geojson</code> and any images, then push them:</p><div class="command-box"><pre>git init
+git add map.html region.geojson
+git commit -m &quot;Historical contour map&quot;
+git branch -M main
+git remote add origin https://github.com/YOUR-NAME/YOUR-REPO.git
+git push -u origin main</pre></div><p>On GitHub open <strong>Settings &rarr; Pages</strong>, choose the <code>main</code> branch and save. After a minute or two the map is at <code>https://YOUR-NAME.github.io/YOUR-REPO/map.html</code>. If the page is called <code>index.html</code> the address is shorter.</p>
+</div><div class="substep">
+<h4>6.2 Record where each contour came from</h4>
+<p>Keep these facts in the GeoJSON <code>properties</code> or in a README next to it:</p><ul class="checklist"><li>Title, mapmaker, year and a link to the original scan</li><li>The rights statement of the source</li><li>How you georeferenced it: the tool, the transformation and the number of control points</li><li>How you extracted the outline: colour selection or hand tracing, and the tolerance you used</li><li>A plain warning that borders on historical maps were often approximate or disputed</li></ul>
+</div><div class="warning-box">
+<h4>Do not oversell precision</h4>
+<p>A contour that looks sharp on a screen is still only as accurate as the old map, your control points and the colour boundary. Say so on the page, and let users fade the scan so they can compare for themselves.</p>
+</div><div class="tip-box">
+<h4>Keep modern labels apart from historical shapes</h4>
+<p>If your map also shows today&rsquo;s borders, keep them in a separate &ldquo;Today&rdquo; layer. On that layer, label Crimea, Donetsk and Luhansk as Ukrainian territory unlawfully occupied by Russia, and do not add modern labels to the historical contours themselves.</p>
+</div>
+        </div>
+    </div>
+
+
+    <div class="troubleshooting">
+        <h3>🔧 Common Issues and Solutions</h3>
+<div class="substep">
+<h4>Problem: The contour lands in the wrong place</h4>
+<p><strong>Solution:</strong> Check that the GeoTIFF is in EPSG:4326, that the control points were spread over the whole map, and that you did not use borders as control points. Add points where the shift is largest.</p>
+</div><div class="substep">
+<h4>Problem: The shape covers the whole map</h4>
+<p><strong>Solution:</strong> The colour match is too loose and the paper is being selected. Look at <code>mask_preview.png</code> and use a stricter <code>--tol</code>, for example <code>4,15,30</code>.</p>
+</div><div class="substep">
+<h4>Problem: The shape has holes or is split into pieces</h4>
+<p><strong>Solution:</strong> Ink lines or fading cut the colour. Loosen <code>--tol</code>, or raise the closing size by editing <code>close_px</code> in the script from 9 to 15.</p>
+</div><div class="substep">
+<h4>Problem: The outline looks jagged</h4>
+<p><strong>Solution:</strong> Scan resolution is low or the tolerance is too small. Increase <code>--simplify</code> a little, or smooth the shape later in QGIS with Processing &rarr; Smooth.</p>
+</div><div class="substep">
+<h4>Problem: The map page is blank or the contour does not appear</h4>
+<p><strong>Solution:</strong> Open the page through <code>python -m http.server</code>, not by double-clicking the file. Press F12 and read the Console for a red error such as a wrong file name.</p>
+</div><div class="substep">
+<h4>Problem: The contour appears far away, often near Africa</h4>
+<p><strong>Solution:</strong> Longitude and latitude are swapped. GeoJSON stores longitude first, then latitude. The script does this correctly, so check any coordinates you typed by hand.</p>
+</div><div class="substep">
+<h4>Problem: The GeoJSON file is very large</h4>
+<p><strong>Solution:</strong> Raise <code>--simplify</code>, drop small islands with a larger <code>--min-hole</code> and minimum area, or convert to TopoJSON, which is usually several times smaller.</p>
+</div>
+    </div>
+
+
+    <div class="step-container">
+        <div class="step-header" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <div class="step-number">✅</div>
+            <h2 class="step-title">You Now Have a Historical Contour on an Interactive Map</h2>
+        </div>
+        <div class="step-content">
+            <p>You turned a scanned historical map into data: an outline with real coordinates, a name, a year and a source, shown on a modern interactive map. The same steps work for any region you can separate by colour or trace by hand, and repeating them for several maps lets you compare borders over time.</p>
+            <p>For an example of historical outlines shown on a modern map, see <a href="https://dataforlibs.github.io/VICOLEX/#/contour-morph" target="_blank" rel="noopener">VICOLEX: Morphing Contour Maps of Ukraine</a>.</p>
+            <div class="author-bio" style="background: #f1f5f9; padding: 1.5rem; border-radius: 8px; margin-top: 3rem; border: 1px solid #cbd5e1;">
+                <h4>About This Tutorial</h4>
+                <p>This guide shows a free workflow for extracting contours from historical maps and placing them on interactive maps, so that libraries, archives and researchers can turn scans into reusable data.</p>
+                <p><strong>Author:</strong> Olha Buchel, PhD in library and information science with a specialization in visualization<br>
+                <strong>Created:</strong> December 2026 | <strong>Difficulty:</strong> Intermediate | <strong>Time Required:</strong> 2-3 hours</p>
+                <p><strong>Technologies Used:</strong> QGIS, Python (OpenCV, rasterio, GeoPandas, Shapely), GeoJSON, Leaflet, GitHub Pages</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
