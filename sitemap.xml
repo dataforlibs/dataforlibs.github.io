@@ -150,4 +150,18 @@
     <priority>0.7</priority>
   </url>
 
+  <url>
+    <loc>https://dataforlibs.github.io/unmatched_PLS_IMLS/index.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://dataforlibs.github.io/unmatched_PLS_IMLS/District%20Data%20Completeness/index.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>
