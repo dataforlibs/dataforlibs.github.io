@@ -8,6 +8,49 @@
 <meta property="og:title" content="Visualization of Library Collections">
 <meta property="og:description" content="An interactive long-form article by Olha Buchel exploring the history and practice of library collection visualization.">
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://dataforlibs.github.io/infovis-library-article1.html">
+<meta name="keywords" content="information visualization, infovis, library collections, visual analytics, digital heritage, geodigital libraries, generous interfaces">
+<meta name="author" content="Olha Buchel">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://dataforlibs.github.io/infovis-library-article1.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Visualization of Library Collections",
+  "alternativeHeadline": "Information Visualization of Library Collections",
+  "description": "An interactive exploration of how information visualization has transformed the way we understand, navigate, and analyze library and archival collections.",
+  "url": "https://dataforlibs.github.io/infovis-library-article1.html",
+  "mainEntityOfPage": "https://dataforlibs.github.io/infovis-library-article1.html",
+  "inLanguage": "en",
+  "datePublished": "2026-04",
+  "dateModified": "2026-12-29",
+  "author": {
+    "@type": "Person",
+    "name": "Olha Buchel",
+    "url": "https://dataforlibs.github.io/about.html",
+    "sameAs": [
+      "https://scholar.google.com/citations?user=0A55EA0AAAAJ",
+      "https://www.researchgate.net/profile/Olha-Buchel"
+    ]
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Data Science for Libraries",
+    "url": "https://dataforlibs.github.io/"
+  },
+  "keywords": [
+    "information visualization",
+    "infovis",
+    "library collections",
+    "visual analytics",
+    "digital heritage",
+    "geodigital libraries",
+    "generous interfaces"
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -382,7 +425,7 @@ footer a{color:var(--muted);}
 
 <article class="article" id="history">
   <h2 id="tree">Intellectual lineage</h2>
-  <p>The collapsible tree below maps the same field as a hierarchy. Each branch represents a researcher or research tradition; each leaf is a specific contribution. Click any branch node to expand it and reveal its leaves. Click a leaf for a description. The tree makes visible something the timeline does not: that the field of visualization of library collections is not a single lineage but a confluence of at least six parallel streams that converge on the same object — the collection — from different disciplinary directions.</p>
+  <p>The collapsible tree below maps the same field as a hierarchy. Each branch represents a research tradition; each leaf is a specific contribution. Click any branch node to expand it and reveal its leaves. Click a leaf for a description. The tree makes visible something the timeline does not: that the field of visualization of library collections is not a single lineage but a confluence of four parallel streams that converge on the same object — the collection — from different disciplinary directions.</p>
 </article>
 
 <!-- VIZ 2: TREE -->
@@ -401,7 +444,7 @@ footer a{color:var(--muted);}
       <div class="tl-det-ref" id="trRef"></div>
     </div>
   </div>
-  <p class="viz-caption">Seven branches: IEEE infovis · Library collections · Katy Börner · Christopher Collins · Kamran Sedig · Visual analytics · Digital humanities.</p>
+  <p class="viz-caption">Four branches: IEEE infovis · Library collections · Visual analytics · Digital humanities.</p>
 </section>
 
 <article class="article">
@@ -416,9 +459,10 @@ footer a{color:var(--muted);}
     <span class="viz-label-title">Thematic map of the field — DocuBurst-style sunburst</span>
   </div>
   <div class="viz-box" style="display:flex;flex-direction:column;align-items:center;">
-    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a7a72;margin-bottom:0.75rem;align-self:flex-start;">Click any segment to zoom in · click the centre to zoom out · hover for details</p>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a7a72;margin-bottom:0.75rem;align-self:flex-start;">Click a theme to zoom in · click the centre to zoom out · hover or click a concept for details</p>
     <div id="sbBread" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a7a72;margin-bottom:0.5rem;min-height:16px;align-self:flex-start;"></div>
     <div id="sbChart" style="width:100%;max-width:600px;"></div>
+    <div id="sbDetail" aria-live="polite" style="display:none;width:100%;max-width:600px;margin-top:1rem;padding:10px 14px;border-left:3px solid #7a7a72;background:#faf8f3;font-size:14px;line-height:1.5;color:#4a4a44;"></div>
     <div id="sbTooltip" style="display:none;position:fixed;background:#fff;border:1px solid #d8d4c8;border-radius:4px;padding:10px 14px;font-size:12px;pointer-events:none;max-width:220px;line-height:1.5;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,0.1);"></div>
   </div>
   <p class="viz-caption">Six themes: Information Visualization · Text & Document Visualization · Map-based & Geospatial · Visual Analytics & Sensemaking · Knowledge Domain Mapping · Digital Libraries & Collections.</p>
@@ -742,7 +786,7 @@ const events=[
   const W=780,DURATION=400;
   let H=340;
   const svg=d3.select('#treeWrap').append('svg').attr('width',W).attr('height',H);
-  const g=svg.append('g').attr('transform','translate(24,0)');
+  const g=svg.append('g').attr('transform','translate(150,0)');  /* left room for the root label */
   const linkGen=d3.linkHorizontal().x(d=>d.y).y(d=>d.x);
 
   function collapse(d){if(d.children){d._children=d.children;d._children.forEach(collapse);d.children=null;}}
@@ -784,6 +828,7 @@ const events=[
         .attr('font-size',d.depth===0?11:d.depth===1?12:11)
         .attr('font-weight',d.depth<=1?'500':'400')
         .attr('dominant-baseline','middle').attr('opacity',0)
+        .attr('stroke','#fff').attr('stroke-width',4).attr('stroke-linejoin','round').attr('paint-order','stroke')
         .attr('font-family','Source Serif 4, Georgia, serif');
       lines.forEach((l,i)=>tx.append('tspan').attr('x',isLeaf?10:-10).attr('dy',i===0?0:13).text(l));
       tx.transition().duration(DURATION).attr('opacity',1);
@@ -855,75 +900,161 @@ const events=[
     ]},
   ]};
 
-  const size=Math.min(580,window.innerWidth-80);
-  const R=size/2;
-  const svg=d3.select('#sbChart').append('svg').attr('viewBox',`0 0 ${size} ${size}`).attr('width','100%').style('display','block');
+  /* Fixed drawing size; the SVG scales to its container. */
+  const size=580,R=size/2,TAU=2*Math.PI;
+  const DUR=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:600;
+  const chart=document.getElementById('sbChart');
+  const tt=document.getElementById('sbTooltip');
+  const bread=document.getElementById('sbBread');
+  const detail=document.getElementById('sbDetail');
+  const plain=d=>d.data.name.replace(/\n/g,' ');
+
+  const svg=d3.select(chart).append('svg').attr('viewBox',`0 0 ${size} ${size}`).attr('width','100%').style('display','block');
   const g=svg.append('g').attr('transform',`translate(${R},${R})`);
-  const part=d3.partition().size([2*Math.PI,R-20]);
   const root=d3.hierarchy(data).sum(d=>d.children?0:d.value).sort((a,b)=>b.value-a.value);
-  part(root);
+  d3.partition().size([TAU,1])(root);   /* only the angles are used; radii come from radii() */
+
+  let focus=root;
+  const pxScale=()=>(chart.clientWidth||size)/size;
+  const isSmall=()=>pxScale()<0.75;
+
+  /* Ring edges: centre | themes | concepts | outside. On phones the theme ring is
+     widened so its labels stay readable; concept labels appear after zooming in. */
+  function radii(){
+    if(focus!==root) return [0,95,284];
+    return isSmall()?[0,82,220,284]:[0,74,177,284];
+  }
+
+  /* Where each segment sits for the current focus. */
+  function place(d){
+    const r=radii();
+    if(focus===root) return {x0:d.x0,x1:d.x1,y0:r[d.depth],y1:r[d.depth+1],o:1};
+    const k=TAU/(focus.x1-focus.x0);
+    const ax=v=>Math.max(0,Math.min(TAU,(v-focus.x0)*k));
+    if(d===focus) return {x0:0,x1:TAU,y0:0,y1:r[1],o:1};
+    if(d.parent===focus) return {x0:ax(d.x0),x1:ax(d.x1),y0:r[1],y1:r[2],o:1};
+    if(d===root) return {x0:0,x1:TAU,y0:0,y1:0,o:0};
+    return {x0:ax(d.x0),x1:ax(d.x1),y0:d.depth===1?0:r[1],y1:d.depth===1?r[1]:r[2],o:0};
+  }
 
   const arc=d3.arc().startAngle(d=>d.x0).endAngle(d=>d.x1)
-    .innerRadius(d=>d.y0).outerRadius(d=>d.y1-2).padAngle(0.012).padRadius(60).cornerRadius(3);
+    .innerRadius(d=>d.y0).outerRadius(d=>Math.max(d.y0,d.y1-2))
+    .padAngle(d=>d.x1-d.x0>TAU-0.001?0:0.012).padRadius(60)
+    .cornerRadius(d=>d.x1-d.x0>TAU-0.001?0:3);
 
   function lighten(hex,amt){const c=d3.hsl(d3.color(hex));c.l=Math.min(1,c.l+amt);c.s=Math.max(0,c.s-0.1);return c.toString();}
-  function getColor(d){
-    if(d.depth===0) return '#f5f2ec';
-    const anc=d.ancestors().find(a=>a.depth===1);
-    const base=anc?anc.data.color:'#888';
-    return d.depth===1?base:lighten(base,0.38);
-  }
+  function baseColor(d){const a=d.ancestors().find(a=>a.depth===1);return a?a.data.color:'#888';}
+  function getColor(d){return d.depth===0?'#f5f2ec':d.depth===1?baseColor(d):lighten(baseColor(d),0.38);}
   function getTxt(d){
-    const anc=d.ancestors().find(a=>a.depth===1);
-    const base=anc?anc.data.color:'#888';
     if(d.depth===0) return '#1a1a18';
     if(d.depth===1) return '#fff';
-    const c=d3.hsl(d3.color(base));c.l=Math.max(0,c.l-0.25);return c.toString();
+    const c=d3.hsl(d3.color(baseColor(d)));c.l=Math.max(0,c.l-0.25);return c.toString();
   }
 
-  const tt=document.getElementById('sbTooltip');
-  const paths=g.selectAll('path').data(root.descendants()).join('path')
-    .attr('d',arc).attr('fill',d=>getColor(d)).attr('stroke','#faf8f3').attr('stroke-width',0.5)
-    .style('cursor',d=>d.depth>0?'pointer':'default')
-    .on('mousemove',(event,d)=>{
-      if(!d.depth) return;
-      tt.innerHTML=`<strong style="color:#1a1a18">${d.data.name.replace(/\n/g,' ')}</strong><br><span style="color:#7a7a72;font-size:11px">${d.data.desc||''}</span>`;
-      tt.style.display='block'; tt.style.left=(event.clientX+14)+'px'; tt.style.top=(event.clientY-10)+'px';
-    })
-    .on('mouseleave',()=>tt.style.display='none')
-    .on('click',clicked);
+  function hideTip(){tt.style.display='none';}
+  function showTip(event,d){
+    if(!d.depth||event.pointerType==='touch') return;
+    const note=d.data.desc||(d===focus?'Click to zoom out':'Click to zoom in');
+    tt.innerHTML=`<strong style="color:#1a1a18">${plain(d)}</strong><br><span style="color:#7a7a72;font-size:11px">${note}</span>`;
+    tt.style.display='block';
+    const b=tt.getBoundingClientRect();
+    tt.style.left=Math.max(8,Math.min(event.clientX+14,window.innerWidth-b.width-8))+'px';
+    tt.style.top=Math.max(8,Math.min(event.clientY-10,window.innerHeight-b.height-8))+'px';
+  }
 
-  g.selectAll('text').data(root.descendants().filter(d=>d.depth>0)).join('text')
-    .each(function(d){
-      const el=d3.select(this);
-      const r=(d.y0+d.y1)/2,arcLen=(d.x1-d.x0)*r;
-      if(arcLen<24) return;
-      const angle=((d.x0+d.x1)/2);
-      const rotate=angle*180/Math.PI-90;
-      const flip=angle>Math.PI?180:0;
-      el.attr('transform',`rotate(${rotate}) translate(${r},0) rotate(${flip})`)
-        .attr('text-anchor','middle').attr('dominant-baseline','middle').style('pointer-events','none');
-      d.data.name.split('\n').forEach((l,i)=>el.append('tspan').attr('x',0).attr('dy',i===0?(d.data.name.split('\n').length>1?'-0.55em':'0'):'1.1em').attr('font-size',d.depth===1?10:9).attr('font-weight',d.depth===1?'500':'400').attr('fill',getTxt(d)).attr('font-family',"'JetBrains Mono',monospace").text(l));
+  root.each(d=>{d.current=place(d);});
+  const paths=g.append('g').selectAll('path').data(root.descendants()).join('path')
+    .attr('d',d=>arc(d.current)).attr('fill',getColor).attr('stroke','#faf8f3').attr('stroke-width',0.5)
+    .attr('role','button').attr('aria-label',d=>plain(d)+(d.data.desc?': '+d.data.desc:''))
+    .on('pointermove',showTip).on('pointerleave',hideTip)
+    .on('click',(e,d)=>select(d))
+    .on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(d);}});
+  const labels=g.append('g').style('pointer-events','none');
+
+  /* Break a name into 1-3 lines, picking the split that allows the largest text. */
+  function fit(name,w,h,cap){
+    const words=name.replace(/\n/g,' ').split(' ');
+    let best={size:0,lines:[]};
+    for(let m=0;m<(1<<(words.length-1));m++){
+      const lines=[words[0]];
+      for(let i=1;i<words.length;i++){
+        if(m&(1<<(i-1))) lines.push(words[i]); else lines[lines.length-1]+=' '+words[i];
+      }
+      if(lines.length>3) continue;
+      const s=Math.min(cap,w/(d3.max(lines,l=>l.length)*0.61),h/(lines.length*1.15));
+      if(s>best.size+0.01||(Math.abs(s-best.size)<=0.01&&lines.length<best.lines.length)) best={size:s,lines};
+    }
+    return best;
+  }
+
+  function drawLabels(){
+    labels.selectAll('*').remove();
+    const s=pxScale();
+    root.each(d=>{
+      const p=place(d);
+      if(!p.o||(focus===root&&d.depth===2&&isSmall())) return;
+      const centre=d===focus;
+      const w=centre?(p.y1*2-34):(p.y1-p.y0-12);
+      const h=centre?p.y1:(p.x1-p.x0)*(p.y0+0.3*(p.y1-p.y0))-4;
+      const cap=(focus!==root||isSmall())?20:(d.depth===2?10:12);
+      const f=fit(d.data.name,w,h,centre?16:cap);
+      if(f.size*s<6.5) return;
+      const t=labels.append('text').attr('text-anchor','middle').attr('fill',getTxt(d))
+        .attr('font-size',f.size).attr('font-weight',d.depth<2?'500':'400')
+        .attr('font-family',centre&&d===root?"'Source Serif 4',Georgia,serif":"'JetBrains Mono',monospace");
+      if(!centre){
+        const a=(p.x0+p.x1)/2,r=(p.y0+p.y1)/2;
+        t.attr('transform',`rotate(${a*180/Math.PI-90}) translate(${r},0) rotate(${a>Math.PI?180:0})`);
+      }
+      f.lines.forEach((l,i)=>t.append('tspan').attr('x',0)
+        .attr('y',((i-(f.lines.length-1)/2)*1.15+0.33)*f.size).text(l));
     });
-
-  const cLines=data.name.split('\n');
-  const centre=g.append('text').attr('text-anchor','middle').attr('dominant-baseline','middle').style('cursor','pointer').on('click',()=>clicked(null,root));
-  cLines.forEach((l,i)=>centre.append('tspan').attr('x',0).attr('dy',i===0?(cLines.length>1?'-0.55em':'0'):'1.2em').attr('font-size',11).attr('font-weight','500').attr('fill','#1a1a18').attr('font-family',"'Source Serif 4',Georgia,serif").text(l));
-
-  root.each(d=>{d.current={...d};});
-  function clicked(event,p){
-    if(!p)p=root;
-    document.getElementById('sbBread').textContent=p.ancestors().reverse().map(d=>d.data.name.replace(/\n/g,' ')).join(' › ');
-    root.each(d=>{d.target={
-      x0:Math.max(0,Math.min(1,(d.x0-p.x0)/(p.x1-p.x0)))*2*Math.PI,
-      x1:Math.max(0,Math.min(1,(d.x1-p.x0)/(p.x1-p.x0)))*2*Math.PI,
-      y0:Math.max(0,d.y0-p.depth*(R/root.height)),
-      y1:Math.max(0,d.y1-p.depth*(R/root.height)),
-    };});
-    paths.transition().duration(600)
-      .tween('data',d=>{const i=d3.interpolate(d.current||d,d.target);return t=>{d.current=i(t);};})
-      .attrTween('d',d=>()=>arc(d.current||d)).attr('fill-opacity',d=>d.target.y0<1?1:0.15);
   }
+
+  function setAccess(){
+    paths.style('pointer-events',d=>place(d).o?'auto':'none')
+      .style('cursor',d=>d===root?'default':'pointer')
+      .attr('tabindex',d=>place(d).o&&d!==root?0:null)
+      .attr('aria-hidden',d=>place(d).o?null:'true');
+  }
+
+  function showDetail(d){
+    if(!d||!d.data.desc){detail.style.display='none';return;}
+    detail.innerHTML=`<strong style="color:#1a1a18">${plain(d)}</strong><br>${d.data.desc}`;
+    detail.style.borderLeftColor=baseColor(d);
+    detail.style.display='block';
+  }
+
+  function zoom(p){
+    focus=p;
+    bread.textContent=p===root?'':p.ancestors().reverse().map(plain).join(' › ');
+    setAccess();
+    labels.interrupt().style('opacity',0);
+    paths.interrupt().transition().duration(DUR)
+      .attrTween('d',d=>{const i=d3.interpolateObject({...d.current},place(d));return t=>{d.current={...i(t)};return arc(d.current);};})
+      .attr('fill-opacity',d=>place(d).o).attr('stroke-opacity',d=>place(d).o);
+    drawLabels();
+    labels.transition().delay(DUR*0.7).duration(DUR*0.4).style('opacity',1);
+  }
+
+  /* Theme: zoom in. Centre: zoom out. Concept: open its theme and show its description. */
+  function select(d){
+    hideTip();
+    if(d===root){if(focus!==root){showDetail(null);zoom(root);}return;}
+    if(d.children){showDetail(null);zoom(d===focus?root:d);return;}
+    showDetail(d);
+    if(focus!==d.parent) zoom(d.parent);
+  }
+
+  setAccess();drawLabels();
+  let lastW=chart.clientWidth;
+  window.addEventListener('resize',()=>{
+    if(chart.clientWidth===lastW) return;
+    lastW=chart.clientWidth;
+    paths.interrupt().attr('fill-opacity',d=>place(d).o).attr('stroke-opacity',d=>place(d).o)
+      .attr('d',d=>arc(d.current=place(d)));
+    labels.interrupt().style('opacity',1);drawLabels();
+  });
 })();
 </script>
 </body>
